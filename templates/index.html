@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARIYOMO AI Query App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ARIYOMO AI Query App</h1>
+            <p>Matric No: 23CG034041 | CSC331 Project 2</p>
+        </header>
+
+        <main>
+            <div class="card">
+                <textarea id="question" placeholder="Type your question here..."></textarea>
+                <button id="ask-btn">Ask AI</button>
+                <div id="loader" class="hidden"></div>
+                <div id="answer" class="answer-box"></div>
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; 2025 ARIYOMO. Powered by Gemini 1.5 Flash</p>
+        </footer>
+    </div>
+
+    <script>
+        const btn = document.getElementById('ask-btn');
+        const questionInput = document.getElementById('question');
+        const answerBox = document.getElementById('answer');
+        const loader = document.getElementById('loader');
+
+        btn.addEventListener('click', async () => {
+            const question = questionInput.value.trim();
+            if(!question) return;
+
+            answerBox.textContent = '';
+            loader.classList.remove('hidden');
+
+            try {
+                const res = await fetch('/ask', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({question})
+                });
+
+                const data = await res.json();
+                loader.classList.add('hidden');
+
+                if(data.ok) {
+                    answerBox.textContent = data.answer;
+                    answerBox.classList.add('fade-in');
+                } else {
+                    answerBox.textContent = data.error || "An error occurred.";
+                    answerBox.classList.add('fade-in');
+                }
+            } catch(err) {
+                loader.classList.add('hidden');
+                answerBox.textContent = "Network error. Try again.";
+                answerBox.classList.add('fade-in');
+            }
+        });
+    </script>
+</body>
+</html>
