@@ -1,68 +1,129 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ARIYOMO AI Query App</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LLM Q&A System - Web GUI</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
     <div class="container">
-        <header>
-            <h1>ARIYOMO AI Query App</h1>
-            <p>Matric No: 23CG034041 | CSC331 Project 2</p>
-        </header>
+      <header>
+        <h1>NLP Question-and-Answering System</h1>
+        <p>LLM Web GUI | Matric No: 23CG034041 | CSC331 Project 2</p>
+      </header>
 
-        <main>
-            <div class="card">
-                <textarea id="question" placeholder="Type your question here..."></textarea>
-                <button id="ask-btn">Ask AI</button>
-                <div id="loader" class="hidden"></div>
-                <div id="answer" class="answer-box"></div>
+      <main>
+        <div class="card">
+          <div class="form-group">
+            <label for="question">Enter Your Question:</label>
+            <textarea
+              id="question"
+              placeholder="Type your question here..."
+              rows="4"
+            ></textarea>
+          </div>
+
+          <button id="ask-btn" class="btn-primary">Ask AI</button>
+
+          <div id="loader" class="loader hidden"></div>
+
+          <div id="result" class="result-box hidden">
+            <div class="result-section">
+              <h3>Original Question:</h3>
+              <p id="original-question" class="text-muted"></p>
             </div>
-        </main>
 
-        <footer>
-            <p>&copy; 2025 ARIYOMO. Powered by Gemini 1.5 Flash</p>
-        </footer>
+            <div class="result-section">
+              <h3>Processed Question:</h3>
+              <p id="processed-question" class="text-highlight"></p>
+            </div>
+
+            <div class="result-section">
+              <h3>Raw LLM API Response:</h3>
+              <div id="raw-response" class="answer-box api-response"></div>
+            </div>
+
+            <div class="result-section">
+              <h3>Generated Answer:</h3>
+              <div id="answer" class="answer-box"></div>
+            </div>
+          </div>
+
+          <div id="error" class="error-box hidden"></div>
+        </div>
+      </main>
+
+      <footer>
+        <p>&copy; 2025 AI Query App. Powered by Gemini LLM</p>
+      </footer>
     </div>
 
     <script>
-        const btn = document.getElementById('ask-btn');
-        const questionInput = document.getElementById('question');
-        const answerBox = document.getElementById('answer');
-        const loader = document.getElementById('loader');
+      const btn = document.getElementById("ask-btn");
+      const questionInput = document.getElementById("question");
+      const resultBox = document.getElementById("result");
+      const errorBox = document.getElementById("error");
+      const loader = document.getElementById("loader");
+      const answerBox = document.getElementById("answer");
+      const rawResponseBox = document.getElementById("raw-response");
+      const originalQuestionEl = document.getElementById("original-question");
+      const processedQuestionEl = document.getElementById("processed-question");
 
-        btn.addEventListener('click', async () => {
-            const question = questionInput.value.trim();
-            if(!question) return;
+      btn.addEventListener("click", async () => {
+        const question = questionInput.value.trim();
+        if (!question) {
+          errorBox.textContent = "Please enter a question.";
+          errorBox.classList.remove("hidden");
+          return;
+        }
 
-            answerBox.textContent = '';
-            loader.classList.remove('hidden');
+        // Reset UI
+        resultBox.classList.add("hidden");
+        errorBox.classList.add("hidden");
+        answerBox.textContent = "";
+        rawResponseBox.textContent = "";
+        loader.classList.remove("hidden");
 
-            try {
-                const res = await fetch('/ask', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({question})
-                });
+        try {
+          const res = await fetch("/ask", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question }),
+          });
 
-                const data = await res.json();
-                loader.classList.add('hidden');
+          const data = await res.json();
+          loader.classList.add("hidden");
 
-                if(data.ok) {
-                    answerBox.textContent = data.answer;
-                    answerBox.classList.add('fade-in');
-                } else {
-                    answerBox.textContent = data.error || "An error occurred.";
-                    answerBox.classList.add('fade-in');
-                }
-            } catch(err) {
-                loader.classList.add('hidden');
-                answerBox.textContent = "Network error. Try again.";
-                answerBox.classList.add('fade-in');
-            }
-        });
+          if (data.ok) {
+            // Display results
+            originalQuestionEl.textContent = data.original_question;
+            processedQuestionEl.textContent = data.processed_question;
+            rawResponseBox.textContent = data.raw_api_response;
+            answerBox.textContent = data.answer;
+            resultBox.classList.remove("hidden");
+            resultBox.classList.add("fade-in");
+          } else {
+            errorBox.textContent =
+              "Error: " + (data.error || "Unknown error occurred.");
+            errorBox.classList.remove("hidden");
+          }
+        } catch (err) {
+          loader.classList.add("hidden");
+          errorBox.textContent = "Network error. Please try again.";
+          errorBox.classList.remove("hidden");
+        }
+      });
+
+      // Allow Enter key to submit
+      questionInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter" && e.ctrlKey) {
+          btn.click();
+        }
+      });
     </script>
-</body>
+  </body>
 </html>

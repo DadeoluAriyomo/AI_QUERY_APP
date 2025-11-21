@@ -1,0 +1,42 @@
+========================================
+NLP Question-and-Answering System
+Hosted Web GUI Information
+========================================
+
+Name: ARIYOMO
+Matric Number: 23CG034041
+
+Project Link (GitHub):
+https://github.com/DadeoluAriyomo/ai-query-app
+
+Hosted Web GUI URL:
+[DEPLOYMENT LINK - UPDATE AFTER HOSTING ON RENDER.COM, PYTHONANYWHERE.COM, OR STREAMLIT CLOUD]
+
+Example hosting options:
+- Render.com: https://[your-app-name].onrender.com
+- PythonAnywhere.com: https://[username].pythonanywhere.com
+- Streamlit Cloud: https://[username]-[app-name].streamlit.app
+
+Project Overview:
+- CLI Application: LLM_QA_CLI.py (accepts questions, preprocesses text, calls LLM API)
+- Web GUI: Flask application with HTML/CSS frontend
+- Text Preprocessing: Lowercasing, punctuation removal, tokenization
+- LLM Integration: Google Gemini API (with fallback support for OpenAI, Cohere, Groq)
+- Database: SQLite for query logging
+
+Files Included:
+- LLM_QA_CLI.py - Command-line interface
+- app.py - Flask web server
+- requirements.txt - Python dependencies
+- /templates/index.html - Web GUI frontend
+- /static/style.css - Styling
+- LLM_QA_hosted_webGUI_link.txt - This file
+
+Instructions for Deployment:
+1. Push code to GitHub
+2. Connect repository to Render.com/PythonAnywhere/Streamlit Cloud
+3. Set environment variables (GEMINI_API_KEY, etc.)
+4. Deploy and update this file with the live URL
+5. Submit final project folder to Scorac.com
+
+========================================
